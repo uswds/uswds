@@ -522,6 +522,7 @@ const displayList = (el) => {
   noResults.textContent = "No results found";
 
   listEl.hidden = false;
+  inputEl.setAttribute("aria-activedescendant", "");
 
   if (numOptions) {
     listEl.innerHTML = "";
@@ -781,12 +782,15 @@ const handleUpFromListOption = (event) => {
 };
 
 /**
- * Select list option on the mouseover event.
+ * Select list option on the mouseover event. While focus is in the input,
+ * the option is highlighted without taking focus, so typing continues in the
+ * input and a later ArrowDown moves to the hovered option.
  *
  * @param {MouseEvent} event The mouseover event
  * @param {HTMLLIElement} listOptionEl An element within the combo box component
  */
 const handleMouseover = (listOptionEl) => {
+  const { inputEl } = getComboBoxContext(listOptionEl);
   const isCurrentlyFocused = listOptionEl.classList.contains(
     LIST_OPTION_FOCUSED_CLASS,
   );
@@ -795,6 +799,7 @@ const handleMouseover = (listOptionEl) => {
 
   highlightOption(listOptionEl, listOptionEl, {
     preventScroll: true,
+    skipFocus: document.activeElement === inputEl,
   });
 };
 
