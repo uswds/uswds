@@ -404,6 +404,61 @@ tests.forEach(({ name, selector: containerSelector }) => {
         );
       });
 
+      it("should keep focus in the input when an option is hovered while typing", () => {
+        input.focus();
+        input.value = "a";
+        EVENTS.input(input);
+        const hovered = list.children[2];
+
+        EVENTS.mouseover(hovered);
+
+        assert.strictEqual(
+          document.activeElement,
+          input,
+          "should keep focus in the input",
+        );
+        assert.ok(
+          hovered.classList.contains("usa-combo-box__list-option--focused"),
+          "should highlight the hovered item",
+        );
+        assert.strictEqual(
+          input.getAttribute("aria-activedescendant"),
+          hovered.id,
+          "should reference the hovered item from the input",
+        );
+      });
+
+      it("should focus the hovered item when pressing down from the input", () => {
+        input.focus();
+        input.value = "a";
+        EVENTS.input(input);
+        const hovered = list.children[2];
+
+        EVENTS.mouseover(hovered);
+        EVENTS.keydownArrowDown(input);
+
+        assert.strictEqual(
+          document.activeElement,
+          hovered,
+          "should focus the hovered item",
+        );
+      });
+
+      it("should focus a hovered item when focus is already in the list", () => {
+        input.value = "a";
+        EVENTS.input(input);
+        EVENTS.keydownArrowDown(input);
+        const hovered = list.children[2];
+
+        EVENTS.mouseover(hovered);
+
+        assert.strictEqual(
+          document.activeElement,
+          hovered,
+          "should move focus to the hovered item",
+        );
+      });
+
       it("should select the focused list item in the list when pressing enter on a focused item", () => {
         select.value = "pineapple";
         input.value = "berry";
