@@ -522,6 +522,7 @@ const displayList = (el) => {
   noResults.textContent = "No results found";
 
   listEl.hidden = false;
+  inputEl.setAttribute("aria-activedescendant", "");
 
   if (numOptions) {
     listEl.innerHTML = "";

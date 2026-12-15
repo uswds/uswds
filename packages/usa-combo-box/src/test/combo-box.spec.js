@@ -428,6 +428,22 @@ tests.forEach(({ name, selector: containerSelector }) => {
         );
       });
 
+      it("should not reference a removed item after typing past a hovered item", () => {
+        input.focus();
+        input.value = "a";
+        EVENTS.input(input);
+        EVENTS.mouseover(list.children[list.children.length - 1]);
+
+        input.value = "apri";
+        EVENTS.input(input);
+
+        const reference = input.getAttribute("aria-activedescendant");
+        assert.ok(
+          !reference || document.getElementById(reference),
+          "should reference an existing item or none",
+        );
+      });
+
       it("should focus the hovered item when pressing down from the input", () => {
         input.focus();
         input.value = "a";
