@@ -1,5 +1,5 @@
 {
-  "name": "@uswds/uswds",
+  "name": "@ogds/uswds",
   "version": "3.14.0",
   "description": "Open source UI components and visual style guide for U.S. government websites",
   "keywords": [
@@ -85,7 +85,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/uswds/uswds.git"
+    "url": "git+https://github.com/open-government-design-system/uswds.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "author": "18F",
   "contributors": [
@@ -113,9 +116,9 @@
   ],
   "license": "SEE LICENSE IN LICENSE.md",
   "bugs": {
-    "url": "https://github.com/uswds/uswds/issues"
+    "url": "https://github.com/open-government-design-system/uswds/issues"
   },
-  "homepage": "https://github.com/uswds/uswds#readme",
+  "homepage": "https://github.com/open-government-design-system/uswds#readme",
   "engines": {
     "node": ">=20"
   },

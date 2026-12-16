@@ -1,6 +1,6 @@
 # United States Web Design System
 
-[![CircleCI Build Status](https://img.shields.io/circleci/build/gh/uswds/uswds/develop?style=for-the-badge&logo=circleci)](https://circleci.com/gh/uswds/uswds/tree/develop) [![npm Version](https://img.shields.io/npm/v/@uswds/uswds?style=for-the-badge)](https://www.npmjs.com/package/uswds) [![npm Downloads](https://img.shields.io/npm/dt/@uswds/uswds?style=for-the-badge)](https://www.npmjs.com/package/uswds) [![GitHub issues](https://img.shields.io/github/issues/uswds/uswds?style=for-the-badge&logo=github)](https://github.com/uswds/uswds/issues) [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=for-the-badge)](https://github.com/prettier/prettier)
+[![CircleCI Build Status](https://img.shields.io/circleci/build/gh/uswds/uswds/develop?style=for-the-badge&logo=circleci)](https://circleci.com/gh/uswds/uswds/tree/develop) [![npm Version](https://img.shields.io/npm/v/@ogds/uswds?style=for-the-badge)](https://www.npmjs.com/package/uswds) [![npm Downloads](https://img.shields.io/npm/dt/@ogds/uswds?style=for-the-badge)](https://www.npmjs.com/package/uswds) [![GitHub issues](https://img.shields.io/github/issues/uswds/uswds?style=for-the-badge&logo=github)](https://github.com/uswds/uswds/issues) [![code style: prettier](https://img.shields.io/badge/code_style-prettier-ff69b4?style=for-the-badge)](https://github.com/prettier/prettier)
 
 The [United States Web Design System](https://designsystem.digital.gov) is a toolkit of principles, guidance, and code — a library of public domain and open source user interface components and a visual style guide designed for U.S. federal government websites, but useful in many other applications.
 
@@ -165,7 +165,7 @@ There are two ways to install the design system on a project:
 **We recommend using npm to make it as straightforward as possible to install the design system and update it as we release new versions.**
 
 ### Install using Node and npm
-Use the npm package manager for Node-based projects. USWDS maintains the [`@uswds/uswds` package](https://www.npmjs.com/package/uswds) that includes both the pre-compiled and compiled files. We rely on npm packages to easily update and install the design system from the command line.
+Use the npm package manager for Node-based projects. OGDS maintains the [`@ogds/uswds` package](https://www.npmjs.com/package/@ogds/uswds) that includes both the pre-compiled and compiled files. We rely on npm packages to easily update and install the design system from the command line.
 
 1. Install `Node/npm`. Be sure to use the right install method for your operating system:
 
@@ -182,13 +182,21 @@ Use the npm package manager for Node-based projects. USWDS maintains the [`@uswd
 
 3. Create a `package.json` file. You can do this manually, but it's easier to use the `npm init` command, which will prompt you with a few questions to create your `package.json` file.
 
-4. Add `@uswds/uswds` to your project’s `package.json`:
+4. Add `@ogds/uswds` to your project’s `package.json`:
 
    ```shell
-   npm install --save @uswds/uswds@latest
+   npm install --save @ogds/uswds@latest
    ```
 
-The `@uswds/uswds` module is now installed as a dependency. You can use the compiled files found in the `node_modules/@uswds/uswds/dist/` directory or the source files in the `node_modules/@uswds/uswds/packages/` directory.
+The `@ogds/uswds` module is now installed as a dependency. You can use the compiled files found in the `node_modules/@ogds/uswds/dist/` directory or the source files in the `node_modules/@ogds/uswds/packages/` directory.
+
+#### Switching from `@uswds/uswds`
+
+To switch without changing any import paths, install `@ogds/uswds` under the existing name:
+
+```shell
+npm install --save @uswds/uswds@npm:@ogds/uswds
+```
 
 **Note:** We do _not_ recommend directly editing the design system files in `node_modules`. If you do that, you'll lose one of the major benefits of using a package manager — its ease of upgrade and installation. If you customize files in the package, any upgrade or re-installation will wipe out those changes.
 
@@ -282,7 +290,7 @@ not dead
 
 USWDS 3.0 and newer require the use of [Sass Load Paths](https://sass-lang.com/documentation/at-rules/use#load-paths) to compile properly.
 
-USWDS 3.0 load paths must include a path to the `/packages` directory in the USWDS package, typically by updating an `IncludePaths` setting to include `node_modules/@uswds/uswds/packages`.
+USWDS 3.0 load paths must include a path to the `/packages` directory in the USWDS package, typically by updating an `IncludePaths` setting to include `node_modules/@ogds/uswds/packages`.
 
 Here's how this might look in Gulp and in Webpack:
 
@@ -292,7 +300,7 @@ Here's how this might look in Gulp and in Webpack:
 .pipe(
   sass({
     includePaths: [
-      "./node_modules/@uswds/uswds/packages",
+      "./node_modules/@ogds/uswds/packages",
     ],
   })
 ```
@@ -304,7 +312,7 @@ loader: "sass-loader",
 options: {
   sassOptions: {
     includePaths: [
-      "./node_modules/@uswds/uswds/packages"
+      "./node_modules/@ogds/uswds/packages"
     ],
   },
 },
@@ -332,7 +340,7 @@ The design system is customizable using the power of [Sass (Syntactically Awesom
 @forward "uswds-theme-custom-styles";
 ```
 
-**Technical note:** The `@forward 'uswds'` statement above references the `uswds` package in `node_modules/@uswds/uswds/packages`. The compile functions included in [`uswds-compile`](https://github.com/uswds/uswds-compile) automatically look for USWDS packages in the proper directory using `includePaths`.
+**Technical note:** The `@forward 'uswds'` statement above references the `uswds` package in `node_modules/@ogds/uswds/packages`. The compile functions included in [`uswds-compile`](https://github.com/uswds/uswds-compile) automatically look for USWDS packages in the proper directory using `includePaths`.
 
 ## JS customization
 
@@ -359,8 +367,8 @@ Some components have additional options based on that component's functionality,
 Importing a modular component:
 
 ```js
-import accordion from "@uswds/uswds/js/usa-accordion";
-import characterCount from "@uswds/uswds/js/usa-character-count";
+import accordion from "@ogds/uswds/js/usa-accordion";
+import characterCount from "@ogds/uswds/js/usa-character-count";
 ```
 
 ⚠️ Requires webpack 5+

@@ -100,7 +100,7 @@ jobs:
 
           if [ "$PROD_TOTAL" -gt 0 ]; then
             echo "::error::STOP — found $PROD_TOTAL vulnerabilities in production dependencies."
-            echo "::error::Consumers will encounter these when running 'npm install @uswds/uswds'."
+            echo "::error::Consumers will encounter these when running 'npm install @ogds/uswds'."
             echo "::error::All production dependency vulnerabilities must be resolved before release."
             echo "$PROD_AUDIT" | jq '.vulnerabilities'
             exit 1
@@ -167,7 +167,7 @@ jobs:
             echo "## Vulnerability Summary"
             echo "> Copy these two lines verbatim into the release notes."
             echo ""
-            echo "\`${PROD_VULN_TOTAL}\` vulnerabilities in regular dependencies (dependencies for USWDS projects installed with \`npm install @uswds/uswds\`)"
+            echo "\`${PROD_VULN_TOTAL}\` vulnerabilities in regular dependencies (dependencies for USWDS projects installed with \`npm install @ogds/uswds\`)"
             echo ""
             if [ "$DEV_VULN_TOTAL" -gt 0 ]; then
               echo "\`${DEV_VULN_TOTAL}\` vulnerabilities (\`${DEV_VULN_MODERATE}\` moderate, \`${DEV_VULN_HIGH}\` high) in devDependencies (development dependencies)"
@@ -189,7 +189,7 @@ jobs:
             echo "5. **Merge** the PR to \`main\`."
             echo "6. **Push tag** \`v${NEW_VERSION}\` → \`release.yml\` fires → \`npm publish\`."
             echo "   > Monitor: https://github.com/${{ github.repository }}/actions/workflows/release.yml"
-            echo "7. **Verify** the package at npmjs.com/package/@uswds/uswds."
+            echo "7. **Verify** the package at npmjs.com/package/@ogds/uswds."
             echo "8. **Finalize** the GitHub release: mark as latest, create a discussion (category: General), publish."
           } >> "$GITHUB_STEP_SUMMARY"
 

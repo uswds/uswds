@@ -120,7 +120,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # pin v7.0.0
         with:
           name: npm-pack
-          path: release-artifact/uswds-*.tgz
+          path: release-artifact/ogds-uswds-*.tgz
       - name: Publish to npm
         if: ${{ !env.ACT }}
         run: npm publish "$TGZ_PATH"

@@ -36,7 +36,7 @@ function jsPipeline(stream, basename) {
 }
 
 function bundleMain() {
-  const packageName = dutil.pkg.name.replace("@uswds/", "");
+  const packageName = dutil.pkg.name.replace("@ogds/", "");
   return jsPipeline(
     browserify({
       entries: ["packages/uswds-core/src/js/start.js"],
