@@ -1,0 +1,65 @@
+name: Accessibility tests
+# Runs the USWDS accessibility suites from a pinned release of the USWDS
+# accessibility harness (https://github.com/uswds/accessibility-harness)
+# against this checkout's packages/ and build: desktop and emulated touch
+# browsers, real browser zoom, VoiceOver on macOS, NVDA on Windows and
+# Windows high contrast for every component. A run joins every job's
+# evidence into one requirements report and drafts an OpenACR per component.
+# The release in `uses:` and in suites_ref must be the same; bump both
+# together.
+on:
+  push:
+    branches: [develop]
+    paths: &tested
+      - "packages/**"
+      - "src/**"
+      - "package-lock.json"
+      - ".github/workflows/accessibility.yml"
+  pull_request:
+    branches: [develop]
+    paths: *tested
+  workflow_dispatch:
+    inputs:
+      components:
+        description: Optional comma-separated components to test (blank for all)
+        type: string
+        default: ""
+      test_pattern:
+        description: Optional Vitest test-name pattern for a focused run
+        type: string
+        default: ""
+      run_known_bugs:
+        description: Run deferred core-bug and platform-gap assertions (may fail)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: accessibility-${{ github.ref }}
+  # A new push to a pull request replaces its unfinished run; runs on develop
+  # always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  accessibility:
+    # The screen reader and Windows high contrast lanes change desktop
+    # settings on disposable hosted runners, so they run only in this
+    # repository and never for a pull request from a fork.
+    if: github.repository == 'uswds/uswds' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.1.0
+    with:
+      suites_repository: uswds/accessibility-harness
+      suites_ref: v0.1.0
+      engine: .
+      # The suites render this checkout's Twig templates in packages/ and
+      # serve its build in dist/.
+      setup: node testing/uswds/setup.mjs --packages "$GITHUB_WORKSPACE/packages" --dist "$GITHUB_WORKSPACE/dist"
+      build: cd "$GITHUB_WORKSPACE" && npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      assets_artifact: uswds-dist
+      assets_directory: dist/
+      acr_prefix: uswds-
+      trusted_repository: uswds/uswds
+      screen_readers: true
+      windows_contrast: true
+      components: ${{ inputs.components || '' }}
+      test_pattern: ${{ inputs.test_pattern || '' }}
+      run_known_bugs: ${{ inputs.run_known_bugs || false }}
