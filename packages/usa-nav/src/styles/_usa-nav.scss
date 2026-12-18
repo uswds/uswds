@@ -137,7 +137,11 @@ $expand-less-icon: map-merge(
   // Until the $theme-header-width,
   // use the usa-nav-list styles for the slide-in nav
   @include at-media-max($theme-header-min-width) {
-    @include nav-list("nav");
+    @include nav-list(
+      "nav",
+      $link-color: $nav-link-color,
+      $link-hover-color: $theme-navigation-link-hover-color
+    );
 
     a {
       @include u-padding-y(1.5);

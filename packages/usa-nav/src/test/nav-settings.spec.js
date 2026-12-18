@@ -21,6 +21,8 @@ const colorOf = (css, selector) => {
 };
 
 const PRIMARY_LINK = ".usa-nav__primary > .usa-nav__primary-item > a";
+const MOBILE_LINK = ".usa-nav__primary a:not(.usa-button):not(.usa-current)";
+const SIDENAV_LINK = ".usa-sidenav a:not(.usa-button):not(.usa-current)";
 
 // Pull the value of a `content` declaration out of compiled CSS.
 const contentOf = (css, selector) => {
@@ -74,5 +76,26 @@ describe("usa-nav link color settings", function navSettings() {
     // Custom settings flow through: ink links, secondary hover.
     assert.strictEqual(colorOf(custom, PRIMARY_LINK), "#1b1b1b");
     assert.strictEqual(colorOf(custom, `${PRIMARY_LINK}:hover`), "#d83933");
+  });
+
+  it("applies the configured colors to links in the mobile menu only", () => {
+    const defaults = compile(`@use "usa-nav";`);
+    const custom = compile(`
+      @use "uswds-core" with (
+        $theme-navigation-link-color: "ink",
+        $theme-navigation-link-hover-color: "secondary"
+      );
+      @use "usa-nav";
+      @use "usa-sidenav";
+    `);
+
+    assert.strictEqual(colorOf(defaults, MOBILE_LINK), "#565c65");
+    assert.strictEqual(colorOf(defaults, `${MOBILE_LINK}:hover`), "#005ea2");
+    assert.strictEqual(colorOf(custom, MOBILE_LINK), "#1b1b1b");
+    assert.strictEqual(colorOf(custom, `${MOBILE_LINK}:hover`), "#d83933");
+
+    // The shared nav-list mixin keeps its defaults for other components.
+    assert.strictEqual(colorOf(custom, SIDENAV_LINK), "#565c65");
+    assert.strictEqual(colorOf(custom, `${SIDENAV_LINK}:hover`), "#005ea2");
   });
 });
