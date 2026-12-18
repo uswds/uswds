@@ -10,7 +10,11 @@ $sidenav-level-2-inset: 4;
 $sidenav-level-3-inset: 6;
 $sidenav-level-4-inset: 8;
 
-@mixin nav-list($type) {
+@mixin nav-list(
+  $type,
+  $link-color: "base-dark",
+  $link-hover-color: $theme-link-color
+) {
   @include unstyled-list();
 
   @if $type == "sidenav" {
@@ -37,10 +41,10 @@ $sidenav-level-4-inset: 8;
   }
 
   a:not(.usa-button):not(.usa-current) {
-    color: color("base-dark");
+    color: color($link-color);
 
     &:hover {
-      color: color($theme-link-color);
+      color: color($link-hover-color);
     }
 
     &:focus {
