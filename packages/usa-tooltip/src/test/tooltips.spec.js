@@ -121,3 +121,114 @@ tests.forEach(({ name, selector: containerSelector }) => {
     });
   });
 });
+
+describe("tooltip trigger accessible name", () => {
+  const { body } = document;
+  const ICON = `<svg class="usa-icon" aria-hidden="true" focusable="false" role="img"><use href="#settings"></use></svg>`;
+
+  const setUp = (html) => {
+    body.innerHTML = html;
+    tooltip.on(body);
+
+    return {
+      trigger: body.querySelector(".usa-tooltip__trigger"),
+      tooltipID: body.querySelector(".usa-tooltip__body").id,
+    };
+  };
+
+  afterEach(() => {
+    tooltip.off(body);
+    body.textContent = "";
+  });
+
+  const unnamedTriggers = {
+    "an icon hidden from assistive technology": `<button type="button" class="usa-tooltip" title="Settings">${ICON}</button>`,
+    "only hidden text": `<button type="button" class="usa-tooltip" title="Settings"><span aria-hidden="true">x</span><span hidden>Menu</span></button>`,
+    "an image with empty alt text": `<button type="button" class="usa-tooltip" title="Settings"><img src="" alt=""></button>`,
+    "a blank aria-label": `<button type="button" class="usa-tooltip" title="Settings" aria-label=" ">${ICON}</button>`,
+    "an aria-labelledby that matches no element": `<button type="button" class="usa-tooltip" title="Settings" aria-labelledby="missing">${ICON}</button>`,
+  };
+
+  Object.entries(unnamedTriggers).forEach(([description, html]) => {
+    it(`uses the tooltip as the name of a trigger with ${description}`, () => {
+      const { trigger, tooltipID } = setUp(html);
+
+      assert.strictEqual(trigger.getAttribute("aria-labelledby"), tooltipID);
+      assert.strictEqual(trigger.hasAttribute("aria-describedby"), false);
+    });
+  });
+
+  const namedTriggers = {
+    "visible text": `<button type="button" class="usa-tooltip" title="More">Settings</button>`,
+    "screen reader text": `<button type="button" class="usa-tooltip" title="More">${ICON}<span class="usa-sr-only">Settings</span></button>`,
+    "an aria-label": `<button type="button" class="usa-tooltip" title="More" aria-label="Settings">${ICON}</button>`,
+    "an image with alt text": `<button type="button" class="usa-tooltip" title="More"><img src="" alt="Settings"></button>`,
+    "an SVG title": `<button type="button" class="usa-tooltip" title="More"><svg role="img"><title>Settings</title></svg></button>`,
+    "a label element": `<label for="field">Settings</label><input id="field" class="usa-tooltip" title="More">`,
+    "an input button value": `<input type="submit" value="Settings" class="usa-tooltip" title="More">`,
+  };
+
+  Object.entries(namedTriggers).forEach(([description, html]) => {
+    it(`keeps the tooltip as a description of a trigger with ${description}`, () => {
+      const { trigger, tooltipID } = setUp(html);
+
+      assert.strictEqual(trigger.getAttribute("aria-describedby"), tooltipID);
+      assert.strictEqual(trigger.hasAttribute("aria-labelledby"), false);
+    });
+  });
+
+  it("keeps an existing aria-labelledby name", () => {
+    const { trigger, tooltipID } = setUp(
+      `<span id="name" hidden>Settings</span><button type="button" class="usa-tooltip" title="More" aria-labelledby="name">${ICON}</button>`,
+    );
+
+    assert.strictEqual(trigger.getAttribute("aria-labelledby"), "name");
+    assert.strictEqual(trigger.getAttribute("aria-describedby"), tooltipID);
+  });
+
+  it("keeps an existing description on a named trigger", () => {
+    const { trigger, tooltipID } = setUp(
+      `<button type="button" class="usa-tooltip" title="More" aria-describedby="hint">Settings</button><span id="hint">Hint</span>`,
+    );
+
+    assert.strictEqual(
+      trigger.getAttribute("aria-describedby"),
+      `hint ${tooltipID}`,
+    );
+  });
+
+  it("keeps an existing description on an unnamed trigger", () => {
+    const { trigger, tooltipID } = setUp(
+      `<button type="button" class="usa-tooltip" title="Settings" aria-describedby="hint">${ICON}</button><span id="hint">Hint</span>`,
+    );
+
+    assert.strictEqual(trigger.getAttribute("aria-labelledby"), tooltipID);
+    assert.strictEqual(trigger.getAttribute("aria-describedby"), "hint");
+  });
+
+  it("uses the new tooltip as the name when the title changes", () => {
+    const { trigger, tooltipID } = setUp(unnamedTriggers["a blank aria-label"]);
+
+    trigger.setAttribute("title", "Preferences");
+    tooltip.setup(trigger);
+
+    const name = document.getElementById(
+      trigger.getAttribute("aria-labelledby"),
+    );
+    assert.notStrictEqual(name.id, tooltipID);
+    assert.strictEqual(name.textContent, "Preferences");
+    assert.strictEqual(trigger.hasAttribute("aria-describedby"), false);
+  });
+
+  it("only references the new tooltip when a named trigger's title changes", () => {
+    const { trigger } = setUp(namedTriggers["visible text"]);
+
+    trigger.setAttribute("title", "New");
+    tooltip.setup(trigger);
+
+    const description = document.getElementById(
+      trigger.getAttribute("aria-describedby"),
+    );
+    assert.strictEqual(description.textContent, "New");
+  });
+});

@@ -307,6 +307,84 @@ const hideToolTip = (tooltipBody) => {
 };
 
 /**
+ * Get the IDs in an ARIA reference attribute, leaving out tooltips. A trigger
+ * can already point to a tooltip if its title changes after setup.
+ * @param {HTMLElement} element - The element with the attribute
+ * @param {string} attribute - "aria-labelledby" or "aria-describedby"
+ * @returns {string[]} The referenced IDs
+ */
+const getReferencedIDs = (element, attribute) =>
+  (element.getAttribute(attribute) || "")
+    .split(/\s+/)
+    .filter(
+      (id) =>
+        id &&
+        !document.getElementById(id)?.classList.contains(TOOLTIP_BODY_CLASS),
+    );
+
+/**
+ * Check if an element has a name from its own attributes or its content.
+ * Content hidden from assistive technology is ignored.
+ * @param {Element} element - The element to check
+ * @returns {boolean} True if the attributes or content provide a name
+ */
+const hasOwnName = (element) =>
+  ["aria-label", "alt"].some((name) => element.getAttribute(name)?.trim()) ||
+  Array.from(element.childNodes).some((child) => {
+    if (child.nodeType === Node.TEXT_NODE) {
+      return child.textContent.trim() !== "";
+    }
+
+    return (
+      child.nodeType === Node.ELEMENT_NODE &&
+      !child.matches("[aria-hidden='true'], [hidden], style, script") &&
+      hasOwnName(child)
+    );
+  });
+
+/**
+ * Check if a tooltip trigger has an accessible name without its tooltip
+ * @param {HTMLElement} trigger - The tooltip trigger
+ * @returns {boolean} True if the trigger already has a name
+ */
+const hasAccessibleName = (trigger) => {
+  const labels = getReferencedIDs(trigger, "aria-labelledby")
+    .map((id) => document.getElementById(id))
+    .concat(Array.from(trigger.labels || []));
+
+  return (
+    labels.some((label) => label && hasOwnName(label)) ||
+    hasOwnName(trigger) ||
+    (trigger.matches(
+      "input[type='button'], input[type='submit'], input[type='reset']",
+    ) &&
+      trigger.value.trim() !== "")
+  );
+};
+
+/**
+ * Connect the tooltip to its trigger. The tooltip describes the trigger, unless
+ * the trigger has no accessible name. Then the tooltip becomes its name.
+ * @param {HTMLElement} trigger - The tooltip trigger
+ * @param {string} tooltipID - The ID of the tooltip body
+ */
+const setAccessibleText = (trigger, tooltipID) => {
+  const descriptionIDs = getReferencedIDs(trigger, "aria-describedby");
+
+  if (hasAccessibleName(trigger)) {
+    descriptionIDs.push(tooltipID);
+  } else {
+    trigger.setAttribute("aria-labelledby", tooltipID);
+  }
+
+  if (descriptionIDs.length) {
+    trigger.setAttribute("aria-describedby", descriptionIDs.join(" "));
+  } else {
+    trigger.removeAttribute("aria-describedby");
+  }
+};
+
+/**
  * Setup the tooltip component
  * @param {HTMLElement} tooltipTrigger The element that creates the tooltip
  */
@@ -325,7 +403,7 @@ const setUpAttributes = (tooltipTrigger) => {
   }
 
   // Set up tooltip attributes
-  tooltipTrigger.setAttribute("aria-describedby", tooltipID);
+  setAccessibleText(tooltipTrigger, tooltipID);
   tooltipTrigger.setAttribute("tabindex", "0");
   tooltipTrigger.removeAttribute("title");
   tooltipTrigger.classList.remove(TOOLTIP_CLASS);
