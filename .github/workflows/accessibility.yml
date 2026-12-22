@@ -1,23 +1,36 @@
 name: Accessibility tests
 # Runs the USWDS accessibility suites from a pinned release of the USWDS
 # accessibility harness (https://github.com/uswds/accessibility-harness)
-# against this checkout's packages/ and build: desktop and emulated touch
-# browsers, real browser zoom, VoiceOver on macOS, NVDA on Windows and
-# Windows high contrast for every component. A run joins every job's
+# against this checkout's packages/ and build. A run joins every job's
 # evidence into one requirements report and drafts an OpenACR per component.
-# The release in `uses:` and in suites_ref must be the same; bump both
-# together.
+#
+# Runs are long, so they are kept to component changes. A pull request runs
+# the desktop and touch browser and zoom lanes for the components it
+# changes; develop and manual runs test every component in every lane,
+# VoiceOver, NVDA and Windows high contrast included. The harness commit in
+# `uses:`, in suites_ref and in the components job's checkout must be the
+# same; bump all three together.
 on:
   push:
     branches: [develop]
-    paths: &tested
+    paths:
       - "packages/**"
+      - "!packages/**/test/**"
+      - "!packages/**/*.md"
       - "src/**"
+      - "tasks/**"
+      - "gulpfile.js"
+      - "package.json"
       - "package-lock.json"
+      - "vite.config*.js"
       - ".github/workflows/accessibility.yml"
   pull_request:
     branches: [develop]
-    paths: *tested
+    paths:
+      - "packages/**"
+      - "!packages/**/test/**"
+      - "!packages/**/*.md"
+      - ".github/workflows/accessibility.yml"
   workflow_dispatch:
     inputs:
       components:
@@ -35,20 +48,62 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: accessibility-${{ github.ref }}
+  # A manual run gets a slot of its own, so it never replaces or waits on a
+  # push run of the same branch.
+  group: accessibility-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
   # A new push to a pull request replaces its unfinished run; runs on develop
   # always finish.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  accessibility:
-    # The screen reader and Windows high contrast lanes change desktop
-    # settings on disposable hosted runners, so they run only in this
-    # repository and never for a pull request from a fork.
+  # Chooses the components a pull request changes: every suite that renders
+  # a changed package, or a package whose source names one. A change to a
+  # shared package or to this workflow tests every component, and a change
+  # that reaches no suite runs nothing. Other events test every component,
+  # or the ones a manual run names.
+  components:
+    # Pull requests from forks run no lanes.
     if: github.repository == 'uswds/uswds' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    uses: uswds/accessibility-harness/.github/workflows/test.yml@v0.1.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      components: ${{ steps.choose.outputs.components }}
+      run: ${{ steps.choose.outputs.run }}
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: uswds/accessibility-harness
+          ref: 788c9c57d41bec1c2939159cc9d842cc278dde3a # v0.1.0
+          path: .accessibility-suites
+          persist-credentials: false
+      - if: github.event_name == 'pull_request'
+        name: List the changed files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL/files" --paginate --jq '.[].filename' > "$RUNNER_TEMP/changed.txt"
+      - id: choose
+        env:
+          EVENT: ${{ github.event_name }}
+          NAMED: ${{ inputs.components }}
+        run: |
+          if [[ "$EVENT" != pull_request ]]; then
+            echo "components=$NAMED" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          node .github/scripts/accessibility-components.mjs "$RUNNER_TEMP/changed.txt" >> "$GITHUB_OUTPUT"
+  accessibility:
+    needs: components
+    if: needs.components.outputs.run == 'true'
+    uses: uswds/accessibility-harness/.github/workflows/test.yml@788c9c57d41bec1c2939159cc9d842cc278dde3a # v0.1.0
     with:
       suites_repository: uswds/accessibility-harness
-      suites_ref: v0.1.0
+      suites_ref: 788c9c57d41bec1c2939159cc9d842cc278dde3a # v0.1.0
       engine: .
       # The suites render this checkout's Twig templates in packages/ and
       # serve its build in dist/.
@@ -58,8 +113,10 @@ jobs:
       assets_directory: dist/
       acr_prefix: uswds-
       trusted_repository: uswds/uswds
-      screen_readers: true
-      windows_contrast: true
-      components: ${{ inputs.components || '' }}
+      # The screen reader and Windows high contrast lanes run on develop and
+      # manual runs only.
+      screen_readers: ${{ github.event_name != 'pull_request' }}
+      windows_contrast: ${{ github.event_name != 'pull_request' }}
+      components: ${{ needs.components.outputs.components }}
       test_pattern: ${{ inputs.test_pattern || '' }}
       run_known_bugs: ${{ inputs.run_known_bugs || false }}
