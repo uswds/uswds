@@ -378,6 +378,45 @@ tests.forEach(({ name, selector: containerSelector }) => {
         assert.ok(!list.hidden, "should display the option list");
       });
 
+
+      it("should preserve input focus when hovering over an option", () => {
+        input.focus();
+        input.value = "berry";
+        EVENTS.input(input);
+
+        const option = list.children[1];
+
+        option.dispatchEvent(
+          new window.MouseEvent("mouseover", { bubbles: true }),
+        );
+
+        assert.strictEqual(document.activeElement, input);
+        assert.strictEqual(
+          input.getAttribute("aria-activedescendant"),
+          option.id,
+        );
+        assert.ok(
+          option.classList.contains("usa-combo-box__list-option--focused"),
+        );
+
+        EVENTS.keydownArrowDown(input);
+        assert.strictEqual(document.activeElement, option);
+      });
+
+      it("should preserve hover focus behavior during list navigation", () => {
+        input.value = "berry";
+        EVENTS.input(input);
+        EVENTS.keydownArrowDown(input);
+
+        const option = list.children[1];
+
+        option.dispatchEvent(
+          new window.MouseEvent("mouseover", { bubbles: true }),
+        );
+
+        assert.strictEqual(document.activeElement, option);
+      });
+
       it("should focus the first item in the list when pressing down from the input", () => {
         input.value = "grape";
 
