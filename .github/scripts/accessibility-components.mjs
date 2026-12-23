@@ -8,10 +8,12 @@
 // and `run=<true|false>` for GITHUB_OUTPUT. A suite is chosen when it renders
 // a changed package, which its files name as `usa-<package>/src`, or renders
 // a package whose source names a changed package, as a style or markup the
-// component reuses. A change to a shared package, one whose name does not
-// start with `usa-`, or to the workflow tests every component, printed as an
-// empty list. Unit tests and Markdown in packages/ change nothing the suites
-// render.
+// component reuses, or names the changed package itself in its fixtures. A
+// change to a shared package, one whose name does not start with `usa-`, or
+// to the workflow, or a list the compare cut short (`*`), tests every
+// component, printed as an empty list. Unit tests, their jsdom templates and
+// Markdown in packages/ change nothing the suites render; the test-pattern
+// templates and data beside them can, since some suites render them.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +28,7 @@ export function changedPackages(changed) {
       .filter(
         (file) =>
           file.startsWith("packages/") &&
-          !/\/test\//.test(file) &&
+          !(/\/test\//.test(file) && /\.(m?js|html)$/.test(file)) &&
           !file.endsWith(".md"),
       )
       .map((file) => file.split("/")[1]),
@@ -48,14 +50,17 @@ function texts(directory) {
     .map((file) => readFileSync(file, "utf8"));
 }
 
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const names = (text, name) =>
-  new RegExp(`(^|[^a-z-])${name}($|[^a-z-])`).test(text);
+  new RegExp(`(^|[^a-z-])${escape(name)}($|[^a-z-])`).test(text);
 
 // `{ components, run, reason }` for the changed file paths: `components` is
 // the list of harness component names, empty for every component.
 export function chooseComponents(changed, { suites, packages }) {
   const everything = (reason) => ({ components: [], run: true, reason });
   if (changed.includes(workflow)) return everything(`${workflow} changed`);
+  if (changed.includes("*"))
+    return everything("the compare listed only part of the changed files");
   const touched = changedPackages(changed);
   const shared = [...touched].filter((name) => !name.startsWith("usa-"));
   if (shared.length)
@@ -75,13 +80,15 @@ export function chooseComponents(changed, { suites, packages }) {
       suite,
       ...[...own.matchAll(/\b(usa-[a-z-]+)\/src\b/g)].map(([, name]) => name),
     ]);
-    const reached = [...rendered].some(
-      (name) =>
-        touched.has(name) ||
-        [...touched].some((changedName) =>
-          source(name).some((text) => names(text, changedName)),
-        ),
-    );
+    const reached =
+      [...touched].some((changedName) => names(own, changedName)) ||
+      [...rendered].some(
+        (name) =>
+          touched.has(name) ||
+          [...touched].some((changedName) =>
+            source(name).some((text) => names(text, changedName)),
+          ),
+      );
     if (reached) components.push(suite.replace(/^usa-/, ""));
   }
   return {
@@ -106,7 +113,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     .split("\n")
     .filter(Boolean);
   const { components, run, reason } = chooseComponents(changed, values);
-  console.error(`${reason}; components: ${components.join(", ") || "all"}`);
+  const chosen = run ? components.join(", ") || "all" : "none";
+  console.error(`${reason}; components: ${chosen}`);
   console.log(`components=${components.join(",")}`);
   console.log(`run=${run}`);
 }

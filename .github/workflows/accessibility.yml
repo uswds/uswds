@@ -15,7 +15,9 @@ on:
     branches: [develop]
     paths:
       - "packages/**"
-      - "!packages/**/test/**"
+      - "!packages/**/test/**/*.js"
+      - "!packages/**/test/**/*.mjs"
+      - "!packages/**/test/**/*.html"
       - "!packages/**/*.md"
       - "src/**"
       - "tasks/**"
@@ -28,7 +30,9 @@ on:
     branches: [develop]
     paths:
       - "packages/**"
-      - "!packages/**/test/**"
+      - "!packages/**/test/**/*.js"
+      - "!packages/**/test/**/*.mjs"
+      - "!packages/**/test/**/*.html"
       - "!packages/**/*.md"
       - ".github/workflows/accessibility.yml"
   workflow_dispatch:
@@ -80,12 +84,19 @@ jobs:
           ref: 788c9c57d41bec1c2939159cc9d842cc278dde3a # v0.1.0
           path: .accessibility-suites
           persist-credentials: false
+      # The files between the event's own base and head commits, the
+      # revision the checkout above has, with a renamed file's old path too.
+      # The compare lists at most 300 files; a longer list tests everything.
       - if: github.event_name == 'pull_request'
         name: List the changed files
         env:
           GH_TOKEN: ${{ github.token }}
-          PULL: ${{ github.event.pull_request.number }}
-        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PULL/files" --paginate --jq '.[].filename' > "$RUNNER_TEMP/changed.txt"
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" > "$RUNNER_TEMP/compare.json"
+          jq -r '.files[] | .filename, (.previous_filename // empty)' "$RUNNER_TEMP/compare.json" > "$RUNNER_TEMP/changed.txt"
+          if [[ "$(jq '.files | length' "$RUNNER_TEMP/compare.json")" -ge 300 ]]; then echo "*" >> "$RUNNER_TEMP/changed.txt"; fi
       - id: choose
         env:
           EVENT: ${{ github.event_name }}

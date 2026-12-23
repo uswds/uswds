@@ -37,6 +37,10 @@ const sample = checkout({
   "packages/usa-nav/src/b.twig": '<nav class="usa-nav">',
   "packages/usa-input/src/usa-input.twig": '<input class="usa-input">',
   "packages/usa-button-group/src/g.twig": '<ul class="usa-button-group">',
+  "suites/usa-alert/fixture.mjs":
+    '<div class="usa-alert"><button class="usa-button">',
+  "suites/usa-select/fixture.mjs":
+    'const m = "packages/usa-select/src/test/test-patterns/m.twig";',
 });
 test.after(() => rmSync(sample.root, { recursive: true, force: true }));
 
@@ -44,7 +48,7 @@ test("tests a changed component and the components that reuse it", () => {
   assert.deepEqual(
     sample.choose(["packages/usa-button/src/_usa-button.scss"]),
     {
-      components: ["button", "modal"],
+      components: ["alert", "button", "modal"],
       run: true,
       reason: "packages changed: usa-button",
     },
@@ -90,4 +94,33 @@ test("runs nothing for unit tests, Markdown or files outside packages", () => {
     ]),
     { components: [], run: false, reason: "packages changed: none" },
   );
+});
+
+test("counts the test-pattern templates suites render, not unit tests", () => {
+  assert.deepEqual(
+    sample.choose(["packages/usa-select/src/test/test-patterns/m.twig"])
+      .components,
+    ["select"],
+  );
+  assert.equal(
+    sample.choose([
+      "packages/usa-select/src/test/select.spec.js",
+      "packages/usa-select/src/test/template.html",
+    ]).run,
+    false,
+  );
+});
+
+test("tests every component when the compare cut the list short", () => {
+  assert.deepEqual(
+    {
+      ...sample.choose(["packages/usa-tooltip/src/index.js", "*"]),
+      reason: undefined,
+    },
+    { components: [], run: true, reason: undefined },
+  );
+});
+
+test("takes a package name with pattern characters as text", () => {
+  assert.equal(sample.choose(["packages/usa-x(/src/a.js"]).run, false);
 });
