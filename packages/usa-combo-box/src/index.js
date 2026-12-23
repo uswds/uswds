@@ -793,8 +793,11 @@ const handleMouseover = (listOptionEl) => {
 
   if (isCurrentlyFocused) return;
 
+  const { inputEl } = getComboBoxContext(listOptionEl);
+
   highlightOption(listOptionEl, listOptionEl, {
     preventScroll: true,
+    skipFocus: inputEl.ownerDocument.activeElement === inputEl,
   });
 };
 
