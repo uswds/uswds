@@ -303,6 +303,7 @@ const highlightOption = (el, nextEl, { skipFocus, preventScroll } = {}) => {
   if (focusedOptionEl) {
     focusedOptionEl.classList.remove(LIST_OPTION_FOCUSED_CLASS);
     focusedOptionEl.setAttribute("tabIndex", "-1");
+    focusedOptionEl.removeAttribute("data-hovered");
   }
 
   if (nextEl) {
@@ -710,10 +711,25 @@ const handleDownFromInput = (event) => {
  * @param {KeyboardEvent} event An event within the combo box component
  */
 const handleEnterFromInput = (event) => {
-  const { comboBoxEl, listEl } = getComboBoxContext(event.target);
+  const { comboBoxEl, selectEl, inputEl, listEl, isPristine } =
+    getComboBoxContext(event.target);
   const listShown = !listEl.hidden;
+  const hoveredOptionEl = listEl.querySelector(
+    `${LIST_OPTION_FOCUSED}[data-hovered]`,
+  );
+  const inputValue = (inputEl.value || "").toLowerCase();
+  const typedFullOption =
+    !isPristine &&
+    [...selectEl.options].some(
+      (option) => option.value && option.text.toLowerCase() === inputValue,
+    );
 
-  completeSelection(comboBoxEl);
+  // A fully typed option wins over one the pointer happens to rest on.
+  if (listShown && hoveredOptionEl && !typedFullOption) {
+    selectItem(hoveredOptionEl);
+  } else {
+    completeSelection(comboBoxEl);
+  }
 
   if (listShown) {
     hideList(comboBoxEl);
@@ -801,6 +817,7 @@ const handleMouseover = (listOptionEl) => {
     preventScroll: true,
     skipFocus: document.activeElement === inputEl,
   });
+  listOptionEl.setAttribute("data-hovered", "");
 };
 
 /**

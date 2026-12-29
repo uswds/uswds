@@ -460,6 +460,62 @@ tests.forEach(({ name, selector: containerSelector }) => {
         );
       });
 
+      it("should select the hovered item when pressing enter from the input", () => {
+        input.focus();
+        input.value = "a";
+        EVENTS.input(input);
+        EVENTS.mouseover(list.children[1]);
+
+        EVENTS.keydownEnter(input);
+
+        assert.strictEqual(
+          select.value,
+          "apricot",
+          "should select the hovered item",
+        );
+        assert.strictEqual(
+          input.value,
+          "Apricot",
+          "should show the hovered item",
+        );
+        assert.ok(list.hidden, "should hide the option list");
+      });
+
+      it("should select a fully typed item over a hovered item when pressing enter", () => {
+        input.focus();
+        input.value = "apple";
+        EVENTS.input(input);
+        EVENTS.mouseover(list.children[1]);
+
+        EVENTS.keydownEnter(input);
+
+        assert.strictEqual(
+          select.value,
+          "apple",
+          "should select the typed item",
+        );
+      });
+
+      it("should replace the current selection with a hovered item when pressing enter", () => {
+        input.focus();
+        input.value = "a";
+        EVENTS.input(input);
+        EVENTS.mouseover(list.children[1]);
+        EVENTS.keydownEnter(input);
+        EVENTS.keydownArrowDown(input);
+        input.focus();
+        const hovered = list.children[4];
+        EVENTS.mouseover(hovered);
+
+        EVENTS.keydownEnter(input);
+
+        assert.strictEqual(
+          select.value,
+          "banana",
+          "should select the hovered item",
+        );
+      });
+
       it("should focus a hovered item when focus is already in the list", () => {
         input.value = "a";
         EVENTS.input(input);
