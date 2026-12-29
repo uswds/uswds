@@ -303,6 +303,7 @@ const highlightOption = (el, nextEl, { skipFocus, preventScroll } = {}) => {
   if (focusedOptionEl) {
     focusedOptionEl.classList.remove(LIST_OPTION_FOCUSED_CLASS);
     focusedOptionEl.setAttribute("tabIndex", "-1");
+    focusedOptionEl.removeAttribute("data-hovered");
   }
 
   if (nextEl) {
@@ -522,6 +523,7 @@ const displayList = (el) => {
   noResults.textContent = "No results found";
 
   listEl.hidden = false;
+  inputEl.setAttribute("aria-activedescendant", "");
 
   if (numOptions) {
     listEl.innerHTML = "";
@@ -709,10 +711,25 @@ const handleDownFromInput = (event) => {
  * @param {KeyboardEvent} event An event within the combo box component
  */
 const handleEnterFromInput = (event) => {
-  const { comboBoxEl, listEl } = getComboBoxContext(event.target);
+  const { comboBoxEl, selectEl, inputEl, listEl, isPristine } =
+    getComboBoxContext(event.target);
   const listShown = !listEl.hidden;
+  const hoveredOptionEl = listEl.querySelector(
+    `${LIST_OPTION_FOCUSED}[data-hovered]`,
+  );
+  const inputValue = (inputEl.value || "").toLowerCase();
+  const typedFullOption =
+    !isPristine &&
+    [...selectEl.options].some(
+      (option) => option.value && option.text.toLowerCase() === inputValue,
+    );
 
-  completeSelection(comboBoxEl);
+  // A fully typed option wins over one the pointer happens to rest on.
+  if (listShown && hoveredOptionEl && !typedFullOption) {
+    selectItem(hoveredOptionEl);
+  } else {
+    completeSelection(comboBoxEl);
+  }
 
   if (listShown) {
     hideList(comboBoxEl);
@@ -781,12 +798,15 @@ const handleUpFromListOption = (event) => {
 };
 
 /**
- * Select list option on the mouseover event.
+ * Select list option on the mouseover event. While focus is in the input,
+ * the option is highlighted without taking focus, so typing continues in the
+ * input and a later ArrowDown moves to the hovered option.
  *
  * @param {MouseEvent} event The mouseover event
  * @param {HTMLLIElement} listOptionEl An element within the combo box component
  */
 const handleMouseover = (listOptionEl) => {
+  const { inputEl } = getComboBoxContext(listOptionEl);
   const isCurrentlyFocused = listOptionEl.classList.contains(
     LIST_OPTION_FOCUSED_CLASS,
   );
@@ -795,7 +815,9 @@ const handleMouseover = (listOptionEl) => {
 
   highlightOption(listOptionEl, listOptionEl, {
     preventScroll: true,
+    skipFocus: document.activeElement === inputEl,
   });
+  listOptionEl.setAttribute("data-hovered", "");
 };
 
 /**
