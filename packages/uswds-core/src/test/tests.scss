@@ -861,6 +861,8 @@ $this-function: "color-token-family()";
         }
       }
 
+      // Nothing is output, so the expected block is empty.
+      // stylelint-disable-next-line block-no-empty
       @include expect {
       }
     }
