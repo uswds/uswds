@@ -849,3 +849,20 @@ $this-function: "color-token-family()";
 }
 
 // Debug
+
+@include describe("[mixin] dark-mode()") {
+  @include it("Outputs nothing when $theme-dark-mode is false (the default)") {
+    @include assert {
+      @include output {
+        @include dark-mode {
+          .usa-test {
+            color: red;
+          }
+        }
+      }
+
+      @include expect {
+      }
+    }
+  }
+}
