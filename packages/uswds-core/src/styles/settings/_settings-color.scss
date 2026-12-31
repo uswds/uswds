@@ -147,3 +147,75 @@ $theme-link-active-color: "primary-darker" !default;
 $theme-link-reverse-color: "base-lighter" !default;
 $theme-link-reverse-hover-color: "base-lightest" !default;
 $theme-link-reverse-active-color: "white" !default;
+
+/*
+----------------------------------------
+Dark mode
+----------------------------------------
+Opt-in dark color scheme. Off by default,
+so existing sites compile exactly as before.
+
+$theme-dark-mode:
+  false    No dark mode output (default)
+  "auto"   Dark when the device prefers dark
+           (`prefers-color-scheme: dark`), unless
+           the root element has the attribute set
+           to "light". Setting it to "dark" forces
+           dark mode on any device.
+  "manual" Dark only when the root element has
+           the attribute set to "dark".
+
+$theme-dark-mode-attribute: the attribute on
+<html> that opts in or out. With the default,
+use <html data-theme="dark"> or
+<html data-theme="light">.
+
+The role colors below are USWDS color tokens.
+Each is output as a CSS custom property
+(`--usa-dark-*`) on the root element, so a
+site can also adjust them at runtime.
+----------------------------------------
+*/
+
+$theme-dark-mode: false !default;
+$theme-dark-mode-attribute: "data-theme" !default;
+
+// Surfaces: the page, and anything raised above it (modals, menus,
+// banner, table headers). Cards use the page color with a border.
+$theme-dark-mode-page-color: "gray-90" !default;
+$theme-dark-mode-raised-color: "gray-80" !default;
+$theme-dark-mode-raised-hover-color: "gray-70" !default;
+
+// Text
+$theme-dark-mode-text-color: "gray-5" !default;
+$theme-dark-mode-text-secondary-color: "gray-30" !default;
+
+// Lines: dividers, and the borders of form controls (3:1 or more)
+$theme-dark-mode-border-color: "gray-70" !default;
+$theme-dark-mode-control-border-color: "gray-40" !default;
+
+// One light blue for links, focus, outlines and selected states. Solid
+// fills, such as the default button, keep the theme's primary color with
+// a white label, so a dark page has two blues and no more.
+$theme-dark-mode-accent-color: "blue-30v" !default;
+$theme-dark-mode-accent-hover-color: "blue-20v" !default;
+$theme-dark-mode-link-visited-color: "violet-30v" !default;
+
+$theme-dark-mode-fill-color: "primary" !default;
+$theme-dark-mode-fill-hover-color: "primary-dark" !default;
+$theme-dark-mode-fill-active-color: "primary-darker" !default;
+$theme-dark-mode-on-fill-color: "white" !default;
+
+// Disabled controls (exempt from contrast minimums, kept legible)
+$theme-dark-mode-disabled-color: "gray-40" !default;
+$theme-dark-mode-disabled-background-color: "gray-80" !default;
+
+// Status: bright text and edges, dark fills
+$theme-dark-mode-info-color: "cyan-30v" !default;
+$theme-dark-mode-info-background-color: "blue-cool-80v" !default;
+$theme-dark-mode-success-color: "green-cool-30v" !default;
+$theme-dark-mode-success-background-color: "green-cool-80v" !default;
+$theme-dark-mode-warning-color: "gold-20v" !default;
+$theme-dark-mode-warning-background-color: "gold-80v" !default;
+$theme-dark-mode-error-color: "red-30v" !default;
+$theme-dark-mode-error-background-color: "red-80" !default;

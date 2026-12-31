@@ -50,6 +50,10 @@
 @forward "usa-tooltip/src/styles";
 @forward "uswds-form-controls";
 
+// Dark mode (outputs nothing unless $theme-dark-mode is set)
+// -------------------------------------
+@forward "uswds-dark-mode";
+
 // Utilities
 // -------------------------------------
 @forward "uswds-utilities/src/styles";

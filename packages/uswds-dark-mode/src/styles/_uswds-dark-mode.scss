@@ -1,0 +1,1100 @@
+// Matches existing USWDS class names, some of which predate the BEM rule.
+/* stylelint-disable selector-class-pattern */
+@use "uswds-core" as *;
+
+// Opt-in dark mode. Outputs nothing unless `$theme-dark-mode` is "auto" or
+// "manual" (see settings/_settings-color.scss).
+//
+// The role colors are CSS custom properties on the root element, and every
+// rule below reads them, so a site can retune dark mode at runtime without
+// recompiling. The principles:
+// - Two blues: a light accent for links, focus, outlines and selected
+//   states, and the brand primary for solid fills with a white label.
+// - The light-mode navy never sits on a dark surface.
+// - Cards and content panels use the page color with a border; only things
+//   that float (modals, menus, tooltips) or frame the page (banner, footer,
+//   table headers) use the raised surface.
+// - Status colors are the bright variants on dark fills.
+// - Forced colors (Windows High Contrast) keep their system colors: those
+//   rules are inside `forced-colors: active` blocks this file never touches.
+
+$-icon-path: $theme-image-path;
+
+@function -v($name) {
+  @return var(--usa-dark-#{$name});
+}
+
+@include dark-mode-root {
+  color-scheme: dark;
+  --usa-dark-page: #{color($theme-dark-mode-page-color)};
+  --usa-dark-raised: #{color($theme-dark-mode-raised-color)};
+  --usa-dark-raised-hover: #{color($theme-dark-mode-raised-hover-color)};
+  --usa-dark-text: #{color($theme-dark-mode-text-color)};
+  --usa-dark-text-secondary: #{color($theme-dark-mode-text-secondary-color)};
+  --usa-dark-border: #{color($theme-dark-mode-border-color)};
+  --usa-dark-control-border: #{color($theme-dark-mode-control-border-color)};
+  --usa-dark-accent: #{color($theme-dark-mode-accent-color)};
+  --usa-dark-accent-hover: #{color($theme-dark-mode-accent-hover-color)};
+  --usa-dark-accent-soft: #{rgba(color($theme-dark-mode-accent-color), 0.16)};
+  --usa-dark-link-visited: #{color($theme-dark-mode-link-visited-color)};
+  --usa-dark-fill: #{color($theme-dark-mode-fill-color)};
+  --usa-dark-fill-hover: #{color($theme-dark-mode-fill-hover-color)};
+  --usa-dark-fill-active: #{color($theme-dark-mode-fill-active-color)};
+  --usa-dark-on-fill: #{color($theme-dark-mode-on-fill-color)};
+  --usa-dark-disabled: #{color($theme-dark-mode-disabled-color)};
+  --usa-dark-disabled-bg: #{color($theme-dark-mode-disabled-background-color)};
+  --usa-dark-info: #{color($theme-dark-mode-info-color)};
+  --usa-dark-info-bg: #{color($theme-dark-mode-info-background-color)};
+  --usa-dark-success: #{color($theme-dark-mode-success-color)};
+  --usa-dark-success-bg: #{color($theme-dark-mode-success-background-color)};
+  --usa-dark-warning: #{color($theme-dark-mode-warning-color)};
+  --usa-dark-warning-bg: #{color($theme-dark-mode-warning-background-color)};
+  --usa-dark-error: #{color($theme-dark-mode-error-color)};
+  --usa-dark-error-bg: #{color($theme-dark-mode-error-background-color)};
+  background-color: -v(page);
+}
+
+// Mixins used below
+@mixin -link {
+  color: -v(accent);
+
+  &:visited {
+    color: -v(link-visited);
+  }
+
+  &:hover,
+  &:active {
+    color: -v(accent-hover);
+  }
+}
+
+@mixin -action {
+  color: -v(accent);
+
+  &:visited {
+    color: -v(accent);
+  }
+
+  &:hover,
+  &.usa-button--hover,
+  &:active,
+  &.usa-button--active {
+    color: -v(accent-hover);
+  }
+}
+
+@mixin -icon($name) {
+  background-image:
+    url("#{$-icon-path}/usa-icons-bg/#{$name}--white.svg"),
+    linear-gradient(transparent, transparent);
+}
+
+@include dark-mode {
+  // ---------------------------------------------------------------------
+  // Page, text and focus
+  // ---------------------------------------------------------------------
+  body {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  input:not([disabled]):focus,
+  select:not([disabled]):focus,
+  textarea:not([disabled]):focus,
+  button:not([disabled]):focus,
+  iframe:focus,
+  [href]:focus,
+  [tabindex]:focus,
+  [contentEditable="true"]:focus,
+  .usa-focus {
+    outline-color: -v(accent);
+  }
+
+  .usa-prose,
+  .usa-intro,
+  .usa-legend,
+  .usa-label,
+  .usa-process-list__heading,
+  .usa-step-indicator__heading,
+  .usa-logo a {
+    color: -v(text);
+  }
+
+  .usa-hint,
+  .usa-input-prefix,
+  .usa-input-suffix,
+  .usa-input-mask--content,
+  .usa-modal__close {
+    color: -v(text-secondary);
+  }
+
+  .usa-modal__close:hover,
+  .usa-modal__close:active {
+    color: -v(text);
+  }
+
+  // ---------------------------------------------------------------------
+  // Links
+  // ---------------------------------------------------------------------
+  .usa-link,
+  .usa-prose a:not(.usa-button),
+  .usa-form a:where(:not(.usa-button)),
+  .usa-breadcrumb__link,
+  .usa-footer__return-to-top a,
+  .usa-footer__secondary-link a,
+  .usa-summary-box__link,
+  .usa-alert .usa-alert__body .usa-link,
+  .usa-site-alert .usa-alert .usa-alert__body .usa-link,
+  .usa-skipnav,
+  .usa-file-input__choose {
+    @include -link;
+  }
+
+  .usa-summary-box__link[href^="#"]:visited {
+    color: -v(accent);
+  }
+
+  .usa-skipnav:focus,
+  .usa-skipnav.usa-focus {
+    background: -v(page);
+  }
+
+  // ---------------------------------------------------------------------
+  // Buttons
+  // ---------------------------------------------------------------------
+  // The default button only. Secondary, accent and base buttons keep their
+  // light-mode colors, which already pass on a dark page.
+  .usa-button:where(
+    :not(
+      .usa-button--secondary,
+      .usa-button--accent-cool,
+      .usa-button--accent-warm,
+      .usa-button--base,
+      .usa-button--outline,
+      .usa-button--unstyled,
+      .usa-button--inverse
+    )
+  ) {
+    color: -v(on-fill);
+    background-color: -v(fill);
+
+    &:visited {
+      color: -v(on-fill);
+    }
+
+    &:hover,
+    &.usa-button--hover {
+      color: -v(on-fill);
+      background-color: -v(fill-hover);
+    }
+
+    &:active,
+    &.usa-button--active {
+      color: -v(on-fill);
+      background-color: -v(fill-active);
+    }
+  }
+
+  .usa-button--outline,
+  .usa-button--outline:visited {
+    color: -v(accent);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 units($theme-button-stroke-width) -v(accent);
+  }
+
+  .usa-button--outline:hover,
+  .usa-button--outline.usa-button--hover,
+  .usa-button--outline:active,
+  .usa-button--outline.usa-button--active {
+    color: -v(accent-hover);
+    background-color: -v(accent-soft);
+    box-shadow: inset 0 0 0 units($theme-button-stroke-width) -v(accent-hover);
+  }
+
+  .usa-button--outline.usa-button--inverse,
+  .usa-button--outline.usa-button--inverse:visited {
+    color: -v(text);
+    box-shadow: inset 0 0 0 units($theme-button-stroke-width) -v(text);
+  }
+
+  .usa-button--unstyled,
+  .usa-button--outline.usa-button--inverse.usa-button--unstyled,
+  .usa-accordion__button.usa-button--unstyled,
+  .usa-show-password,
+  .usa-nav__close,
+  .usa-banner__button,
+  .usa-banner__header-action {
+    @include -action;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  // Disabled: one quiet surface, for every variant
+  .usa-button:disabled,
+  .usa-button[aria-disabled="true"],
+  .usa-button:disabled:hover,
+  .usa-button[aria-disabled="true"]:hover,
+  .usa-button:disabled:active,
+  .usa-button[aria-disabled="true"]:active,
+  .usa-button:disabled:focus,
+  .usa-button[aria-disabled="true"]:focus {
+    color: -v(disabled);
+    background-color: -v(disabled-bg);
+    box-shadow: none;
+  }
+
+  .usa-button--outline:disabled,
+  .usa-button--outline[aria-disabled="true"],
+  .usa-button--unstyled:disabled,
+  .usa-button--unstyled[aria-disabled="true"] {
+    color: -v(disabled);
+    background-color: transparent;
+    box-shadow: inset 0 0 0 units($theme-button-stroke-width) -v(border);
+  }
+
+  .usa-button--unstyled:disabled,
+  .usa-button--unstyled[aria-disabled="true"] {
+    box-shadow: none;
+  }
+
+  .usa-button-group--segmented
+    .usa-button-group__item:where(:not(:last-child))
+    .usa-button::before {
+    border-right-color: -v(fill-active);
+  }
+
+  // ---------------------------------------------------------------------
+  // Form controls
+  // ---------------------------------------------------------------------
+  .usa-input,
+  .usa-textarea,
+  .usa-select,
+  .usa-range,
+  .usa-input-group,
+  .usa-combo-box__input {
+    color: -v(text);
+    background-color: -v(page);
+    border-color: -v(control-border);
+  }
+
+  .usa-input-group .usa-input,
+  .usa-input-group input {
+    background-color: transparent;
+  }
+
+  .usa-select {
+    @include -icon("unfold_more");
+    background-repeat: no-repeat;
+    background-size: units(2.5);
+  }
+
+  .usa-select option {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-input:disabled,
+  .usa-input[aria-disabled="true"],
+  .usa-textarea:disabled,
+  .usa-textarea[aria-disabled="true"],
+  .usa-select:disabled,
+  .usa-select[aria-disabled="true"],
+  .usa-combo-box__input:disabled,
+  .usa-combo-box__input[aria-disabled="true"],
+  .usa-input-group input:disabled + .usa-input-suffix,
+  .usa-input-prefix:has(+ input:disabled) {
+    color: -v(disabled);
+    background-color: -v(disabled-bg);
+  }
+
+  .usa-input--error,
+  .usa-input-group--error,
+  .usa-form-group--error .usa-file-input__target {
+    border-color: -v(error);
+  }
+
+  .usa-input--success,
+  .usa-input-group--success {
+    border-color: -v(success);
+  }
+
+  .usa-form-group--error {
+    border-left-color: -v(error);
+  }
+
+  .usa-error-message,
+  .usa-hint--required,
+  .usa-label--required,
+  .usa-character-count__status.usa-character-count__status--invalid,
+  .has-invalid-file .usa-file-input__accepted-files-message {
+    color: -v(error);
+  }
+
+  // Checkboxes and radios
+  .usa-checkbox,
+  .usa-radio {
+    background: -v(page);
+  }
+
+  .usa-checkbox__label,
+  .usa-radio__label {
+    color: -v(text);
+  }
+
+  .usa-checkbox__label::before,
+  .usa-radio__label::before {
+    background: -v(page);
+    box-shadow: 0 0 0 units($theme-input-select-border-width) -v(control-border);
+  }
+
+  .usa-checkbox__input:checked + [class*="__label"]::before,
+  .usa-checkbox__input:indeterminate + [class*="__label"]::before,
+  .usa-checkbox__input[data-indeterminate] + [class*="__label"]::before {
+    background-color: -v(fill);
+    box-shadow: 0 0 0 units($theme-input-select-border-width) -v(accent);
+  }
+
+  .usa-radio__input:checked + [class*="__label"]::before {
+    background-color: -v(accent);
+    box-shadow:
+      0 0 0 units($theme-input-select-border-width) -v(accent),
+      inset 0 0 0 units($theme-input-select-border-width) -v(page);
+  }
+
+  .usa-checkbox__input:disabled + [class*="__label"],
+  .usa-checkbox__input[aria-disabled="true"] + [class*="__label"],
+  .usa-radio__input:disabled + [class*="__label"],
+  .usa-radio__input[aria-disabled="true"] + [class*="__label"] {
+    color: -v(disabled);
+  }
+
+  .usa-checkbox__input:disabled + [class*="__label"]::before,
+  .usa-checkbox__input[aria-disabled="true"] + [class*="__label"]::before,
+  .usa-radio__input:disabled + [class*="__label"]::before,
+  .usa-radio__input[aria-disabled="true"] + [class*="__label"]::before {
+    background-color: -v(disabled-bg);
+    box-shadow: 0 0 0 units($theme-input-select-border-width) -v(disabled);
+  }
+
+  .usa-checkbox__input:checked:disabled + [class*="__label"]::before,
+  .usa-checkbox__input:checked[aria-disabled="true"]
+    + [class*="__label"]::before,
+  .usa-radio__input:checked:disabled + [class*="__label"]::before,
+  .usa-radio__input:checked[aria-disabled="true"] + [class*="__label"]::before {
+    background-color: -v(disabled);
+  }
+
+  .usa-checkbox__input--tile + [class*="__label"],
+  .usa-radio__input--tile + [class*="__label"] {
+    color: -v(text);
+    background-color: -v(page);
+    border-color: -v(border);
+  }
+
+  .usa-checkbox__input--tile:checked + [class*="__label"],
+  .usa-checkbox__input--tile:indeterminate + [class*="__label"],
+  .usa-checkbox__input--tile[data-indeterminate] + [class*="__label"],
+  .usa-radio__input--tile:checked + [class*="__label"] {
+    background-color: -v(accent-soft);
+    border-color: -v(accent);
+  }
+
+  .usa-checkbox__input--tile:disabled + [class*="__label"],
+  .usa-checkbox__input--tile[aria-disabled="true"] + [class*="__label"],
+  .usa-radio__input--tile:disabled + [class*="__label"],
+  .usa-radio__input--tile[aria-disabled="true"] + [class*="__label"] {
+    background-color: -v(page);
+    border-color: -v(disabled-bg);
+  }
+
+  // Range
+  .usa-range::-webkit-slider-runnable-track {
+    background-color: -v(raised);
+    border-color: -v(control-border);
+  }
+
+  .usa-range::-moz-range-track {
+    background-color: -v(raised);
+    border-color: -v(control-border);
+  }
+
+  .usa-range::-webkit-slider-thumb {
+    background: -v(text);
+    box-shadow: 0 0 0 units(2px) -v(control-border);
+  }
+
+  .usa-range::-moz-range-thumb {
+    background: -v(text);
+    box-shadow: 0 0 0 units(2px) -v(control-border);
+  }
+
+  .usa-range:focus::-webkit-slider-thumb {
+    background-color: -v(text);
+    box-shadow: 0 0 0 units(2px) -v(accent);
+  }
+
+  .usa-range:focus::-moz-range-thumb {
+    background-color: -v(text);
+    box-shadow: 0 0 0 units(2px) -v(accent);
+  }
+
+  // Combo box
+  .usa-combo-box__list {
+    color: -v(text);
+    background-color: -v(raised);
+    border-color: -v(control-border);
+  }
+
+  .usa-combo-box__list-option {
+    border-bottom-color: -v(border);
+  }
+
+  .usa-combo-box__list-option--focused {
+    outline-color: -v(accent);
+  }
+
+  .usa-combo-box__list-option--selected {
+    color: -v(on-fill);
+    background-color: -v(fill);
+    border-color: -v(fill);
+  }
+
+  .usa-combo-box__input-button-separator {
+    background-color: -v(control-border);
+  }
+
+  .usa-combo-box__toggle-list {
+    @include -icon("expand_more");
+    background-repeat: no-repeat;
+  }
+
+  .usa-combo-box__clear-input,
+  .usa-combo-box--pristine .usa-combo-box__clear-input {
+    @include -icon("close");
+    background-repeat: no-repeat;
+  }
+
+  // Date picker
+  .usa-date-picker__button {
+    @include -icon("calendar_today");
+    background-repeat: no-repeat;
+  }
+
+  .usa-date-picker__calendar,
+  .usa-date-picker__calendar__cell,
+  .usa-date-picker__calendar__date,
+  .usa-date-picker__calendar__month,
+  .usa-date-picker__calendar__year,
+  .usa-date-picker__calendar__month-selection,
+  .usa-date-picker__calendar__year-selection,
+  .usa-date-picker__calendar__previous-year,
+  .usa-date-picker__calendar__previous-month,
+  .usa-date-picker__calendar__next-year,
+  .usa-date-picker__calendar__next-month,
+  .usa-date-picker__calendar__previous-year-chunk,
+  .usa-date-picker__calendar__next-year-chunk,
+  .usa-date-picker--active .usa-date-picker__button {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-date-picker__button:not([disabled]):hover,
+  .usa-date-picker__calendar__date:not([disabled]):hover,
+  .usa-date-picker__calendar__month:not([disabled]):hover,
+  .usa-date-picker__calendar__year:not([disabled]):hover,
+  .usa-date-picker__calendar__month-selection:not([disabled]):hover,
+  .usa-date-picker__calendar__year-selection:not([disabled]):hover,
+  .usa-date-picker__calendar__previous-year:not([disabled]):hover,
+  .usa-date-picker__calendar__previous-month:not([disabled]):hover,
+  .usa-date-picker__calendar__next-year:not([disabled]):hover,
+  .usa-date-picker__calendar__next-month:not([disabled]):hover,
+  .usa-date-picker__calendar__previous-year-chunk:not([disabled]):hover,
+  .usa-date-picker__calendar__next-year-chunk:not([disabled]):hover {
+    background-color: -v(raised-hover);
+  }
+
+  .usa-date-picker__calendar__previous-year:not([disabled]) {
+    @include -icon("navigate_far_before");
+  }
+
+  .usa-date-picker__calendar__previous-month:not([disabled]),
+  .usa-date-picker__calendar__previous-year-chunk:not([disabled]) {
+    @include -icon("navigate_before");
+  }
+
+  .usa-date-picker__calendar__next-year:not([disabled]) {
+    @include -icon("navigate_far_next");
+  }
+
+  .usa-date-picker__calendar__next-month:not([disabled]),
+  .usa-date-picker__calendar__next-year-chunk:not([disabled]) {
+    @include -icon("navigate_next");
+  }
+
+  .usa-date-picker__calendar__previous-year,
+  .usa-date-picker__calendar__previous-month,
+  .usa-date-picker__calendar__next-year,
+  .usa-date-picker__calendar__next-month,
+  .usa-date-picker__calendar__previous-year-chunk,
+  .usa-date-picker__calendar__next-year-chunk {
+    background-repeat: no-repeat;
+  }
+
+  .usa-date-picker__calendar__date--next-month:not([disabled]),
+  .usa-date-picker__calendar__date--previous-month:not([disabled]) {
+    color: -v(text-secondary);
+  }
+
+  .usa-date-picker__calendar__date--within-range,
+  .usa-date-picker__calendar__date--within-range:not([disabled]),
+  .usa-date-picker__calendar__date--within-range:not([disabled]):hover {
+    background-color: -v(accent-soft);
+  }
+
+  .usa-date-picker__calendar__date--selected,
+  .usa-date-picker__calendar__date--range-date,
+  .usa-date-picker__calendar__date--selected:not([disabled]),
+  .usa-date-picker__calendar__date--range-date:not([disabled]),
+  .usa-date-picker__calendar__date--selected:not([disabled]):hover,
+  .usa-date-picker__calendar__date--range-date:not([disabled]):hover,
+  .usa-date-picker__calendar__month--selected,
+  .usa-date-picker__calendar__month--selected:not([disabled]),
+  .usa-date-picker__calendar__month--selected:not([disabled]):hover,
+  .usa-date-picker__calendar__year--selected,
+  .usa-date-picker__calendar__year--selected:not([disabled]),
+  .usa-date-picker__calendar__year--selected:not([disabled]):hover {
+    color: -v(on-fill);
+    background-color: -v(fill);
+  }
+
+  .usa-date-picker__calendar__date--focused,
+  .usa-date-picker__calendar__month--focused,
+  .usa-date-picker__calendar__year--focused {
+    outline-color: -v(accent);
+  }
+
+  // File input
+  .usa-file-input__target {
+    border-color: -v(control-border);
+  }
+
+  .usa-file-input__box {
+    background: -v(page);
+  }
+
+  .usa-file-input__preview,
+  .usa-file-input__preview-heading {
+    background: -v(raised);
+  }
+
+  .usa-file-input--drag .usa-file-input__target {
+    border-color: -v(accent);
+  }
+
+  .usa-file-input__target.has-invalid-file {
+    border-color: -v(warning);
+  }
+
+  // ---------------------------------------------------------------------
+  // Accordion
+  // ---------------------------------------------------------------------
+  .usa-accordion,
+  .usa-accordion__content {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  .usa-accordion__button {
+    color: -v(text);
+    background-color: -v(raised);
+    @include -icon("remove");
+    background-repeat: no-repeat;
+
+    &:hover {
+      color: -v(text);
+      background-color: -v(raised-hover);
+      @include -icon("remove");
+      background-repeat: no-repeat;
+    }
+
+    &[aria-expanded="false"],
+    &[aria-expanded="false"]:hover {
+      @include -icon("add");
+      background-repeat: no-repeat;
+    }
+  }
+
+  .usa-accordion--bordered .usa-accordion__content {
+    border-color: -v(raised);
+  }
+
+  // ---------------------------------------------------------------------
+  // Alerts, site alerts and summary box: dark fills, bright edges
+  // ---------------------------------------------------------------------
+  .usa-alert:where(:not(.usa-alert--emergency)),
+  .usa-site-alert:where(:not(.usa-site-alert--emergency)) .usa-alert {
+    color: -v(text);
+    background-color: -v(raised);
+    border-left-color: -v(control-border);
+  }
+
+  @each $status in ("info", "success", "warning", "error") {
+    .usa-alert--#{$status},
+    .usa-alert--#{$status} .usa-alert__body,
+    .usa-site-alert--#{$status} .usa-alert,
+    .usa-site-alert--#{$status} .usa-alert .usa-alert__body {
+      color: -v(text);
+      background-color: -v(#{$status}-bg);
+    }
+
+    .usa-alert--#{$status},
+    .usa-site-alert--#{$status} .usa-alert {
+      border-left-color: -v(#{$status});
+    }
+
+    .usa-alert--#{$status} .usa-alert__body::before,
+    .usa-site-alert--#{$status} .usa-alert .usa-alert__body::before {
+      background-color: -v(text);
+    }
+  }
+
+  // Emergency keeps its strong fill, which is already dark
+  .usa-summary-box {
+    color: -v(text);
+    background-color: -v(info-bg);
+    border-color: -v(info);
+  }
+
+  // ---------------------------------------------------------------------
+  // Banner, header, navigation and footer
+  // ---------------------------------------------------------------------
+  .usa-banner,
+  .usa-banner__header,
+  .usa-banner__content {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-banner__header--expanded {
+    background-color: transparent;
+  }
+
+  .usa-banner__button::after,
+  .usa-banner__header-action::after,
+  .usa-banner__button[aria-expanded="true"]::after,
+  .usa-banner__button:hover::after,
+  .usa-banner__header-action:hover::after,
+  .usa-banner__button[aria-expanded="true"]:hover::after {
+    background-color: -v(accent);
+  }
+
+  .usa-banner__button[aria-expanded="true"]::before {
+    background-color: -v(raised-hover);
+  }
+
+  .usa-header + .usa-section,
+  .usa-header + main,
+  .usa-header--extended .usa-nav,
+  .usa-navbar,
+  .usa-nav__primary-item,
+  .usa-nav__submenu-item,
+  .usa-nav__secondary-links .usa-nav__secondary-item + .usa-nav__secondary-item,
+  .usa-sidenav,
+  .usa-sidenav__item,
+  .usa-sidenav__sublist-item,
+  .usa-in-page-nav__list__item,
+  .usa-language__submenu-item {
+    border-color: -v(border);
+  }
+
+  .usa-nav {
+    background: -v(page);
+  }
+
+  .usa-nav__primary > .usa-nav__primary-item > a,
+  .usa-nav__primary a:not(.usa-button):not(.usa-current),
+  .usa-nav__primary button,
+  .usa-sidenav a:not(.usa-button):not(.usa-current),
+  .usa-in-page-nav__list a:not(.usa-button):not(.usa-current),
+  .usa-nav__secondary-links a {
+    color: -v(text-secondary);
+  }
+
+  .usa-nav__primary > .usa-nav__primary-item > a:hover,
+  .usa-nav__primary a:not(.usa-button):not(.usa-current):hover,
+  .usa-nav__primary button:hover,
+  .usa-sidenav a:not(.usa-button):not(.usa-current):hover,
+  .usa-in-page-nav__list a:not(.usa-button):not(.usa-current):hover,
+  .usa-nav__secondary-links a:hover,
+  .usa-nav__primary .usa-current,
+  .usa-sidenav .usa-current,
+  .usa-in-page-nav__list .usa-current {
+    color: -v(accent);
+  }
+
+  .usa-nav__primary a:not(.usa-button):hover,
+  .usa-nav__primary button:hover,
+  .usa-sidenav a:not(.usa-button):hover,
+  .usa-in-page-nav__list a:not(.usa-button):hover {
+    background-color: -v(raised);
+  }
+
+  .usa-nav__primary .usa-current::after,
+  .usa-sidenav .usa-current::after,
+  .usa-in-page-nav__list .usa-current::after,
+  .usa-header--basic .usa-nav__primary-item > .usa-current::after,
+  .usa-header--basic .usa-nav__link:hover::after,
+  .usa-header--extended .usa-nav__primary-item > .usa-current::after,
+  .usa-header--extended .usa-nav__primary-item > .usa-nav__link:hover::after {
+    background-color: -v(accent);
+  }
+
+  .usa-nav__primary button[aria-expanded="true"],
+  .usa-nav__submenu,
+  .usa-language__submenu,
+  .usa-megamenu.usa-nav__submenu::before,
+  .usa-megamenu.usa-nav__submenu::after,
+  .usa-header--extended .usa-megamenu.usa-nav__submenu::before,
+  .usa-header--extended .usa-megamenu.usa-nav__submenu::after {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-nav__submenu .usa-nav__submenu-item a,
+  .usa-language__submenu .usa-language__submenu-item a {
+    color: -v(text);
+  }
+
+  .usa-nav__submenu .usa-nav__submenu-item a:hover,
+  .usa-language__submenu .usa-language__submenu-item a:hover {
+    color: -v(accent-hover);
+  }
+
+  .usa-nav__primary button[aria-expanded="false"] span::after,
+  .usa-nav__primary button[aria-expanded="true"] span::after {
+    background-color: -v(text);
+  }
+
+  .usa-in-page-nav,
+  .usa-in-page-nav__nav {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  .usa-in-page-nav__list {
+    border-left-color: -v(border);
+  }
+
+  .usa-in-page-nav__list a:not(.usa-button).usa-current {
+    color: -v(text);
+  }
+
+  .usa-in-page-nav__list a:not(.usa-button).usa-current::after {
+    background-color: -v(text);
+  }
+
+  .usa-menu-btn,
+  .usa-menu-btn:visited,
+  .usa-menu-btn:active {
+    color: -v(on-fill);
+    background-color: -v(fill);
+  }
+
+  .usa-menu-btn:hover {
+    color: -v(on-fill);
+    background-color: -v(fill-hover);
+  }
+
+  .usa-footer__primary-section,
+  .usa-footer__secondary-section {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-footer__nav,
+  .usa-footer--big .usa-footer__nav,
+  .usa-footer__primary-link {
+    border-color: -v(border);
+  }
+
+  .usa-footer__primary-link,
+  .usa-footer__contact-info a,
+  .usa-footer__secondary-section a {
+    color: -v(text);
+  }
+
+  .usa-footer__primary-link--button::before {
+    background-color: -v(text);
+  }
+
+  .usa-social-link {
+    background-color: -v(text);
+  }
+
+  .usa-breadcrumb {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  .usa-breadcrumb__list-item:nth-last-child(2) .usa-breadcrumb__link::before,
+  .usa-breadcrumb__list-item:not(:last-child)::after {
+    background-color: -v(text-secondary);
+  }
+
+  // ---------------------------------------------------------------------
+  // Cards, collection, process list, step indicator, pagination, tags
+  // ---------------------------------------------------------------------
+  .usa-card__container {
+    color: -v(text);
+    background-color: -v(page);
+    border-color: -v(border);
+  }
+
+  .usa-card__img {
+    background-color: -v(raised);
+  }
+
+  .usa-collection__meta-item.usa-tag {
+    color: -v(text);
+    background-color: -v(raised-hover);
+  }
+
+  .usa-collection__calendar-date-month {
+    color: -v(on-fill);
+    background-color: -v(fill);
+  }
+
+  .usa-collection__calendar-date-day {
+    color: -v(accent);
+    border-color: -v(fill);
+  }
+
+  .usa-process-list__item {
+    border-left-color: -v(border);
+  }
+
+  .usa-process-list__item::before {
+    color: -v(text);
+    background-color: -v(page);
+    border-color: -v(text);
+    box-shadow: 0 0 0 units(0.5) -v(page);
+  }
+
+  .usa-step-indicator {
+    background-color: -v(page);
+  }
+
+  .usa-step-indicator__segment::after {
+    background-color: -v(raised-hover);
+  }
+
+  .usa-step-indicator__segment-label {
+    color: -v(text-secondary);
+  }
+
+  .usa-step-indicator__segment--complete::after {
+    background-color: -v(text-secondary);
+  }
+
+  .usa-step-indicator__segment--complete .usa-step-indicator__segment-label {
+    color: -v(text);
+  }
+
+  .usa-step-indicator__segment--current::after {
+    background-color: -v(accent);
+  }
+
+  .usa-step-indicator__segment--current .usa-step-indicator__segment-label,
+  .usa-step-indicator__total-steps {
+    color: -v(accent);
+  }
+
+  .usa-step-indicator__current-step {
+    color: -v(page);
+    background-color: -v(accent);
+  }
+
+  .usa-step-indicator--counters .usa-step-indicator__segment::before,
+  .usa-step-indicator--counters-sm .usa-step-indicator__segment::before {
+    color: -v(text-secondary);
+    background-color: -v(page);
+    box-shadow:
+      inset 0 0 0 units(0.5) -v(raised-hover),
+      0 0 0 units(0.5) -v(page);
+  }
+
+  .usa-step-indicator--counters .usa-step-indicator__segment--complete::before,
+  .usa-step-indicator--counters-sm
+    .usa-step-indicator__segment--complete::before {
+    color: -v(page);
+    background-color: -v(text-secondary);
+    box-shadow: 0 0 0 units(0.5) -v(page);
+  }
+
+  .usa-step-indicator--counters .usa-step-indicator__segment--current::before,
+  .usa-step-indicator--counters-sm
+    .usa-step-indicator__segment--current::before {
+    color: -v(page);
+    background-color: -v(accent);
+    box-shadow: 0 0 0 units(0.5) -v(page);
+  }
+
+  .usa-pagination {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  .usa-pagination__link,
+  .usa-pagination__link:visited,
+  .usa-pagination__button {
+    color: -v(accent);
+  }
+
+  .usa-pagination__link:hover,
+  .usa-pagination__link:focus,
+  .usa-pagination__link:active {
+    color: -v(accent-hover);
+  }
+
+  .usa-pagination__button {
+    border-color: -v(control-border);
+  }
+
+  .usa-pagination__button:hover,
+  .usa-pagination__button:focus,
+  .usa-pagination__button:active {
+    color: -v(accent-hover);
+    border-color: -v(accent-hover);
+  }
+
+  .usa-pagination .usa-current,
+  .usa-pagination .usa-current:hover,
+  .usa-pagination .usa-current:focus,
+  .usa-pagination .usa-current:active {
+    color: -v(page);
+    background-color: -v(text);
+  }
+
+  .usa-tag {
+    color: -v(text);
+    background-color: -v(raised-hover);
+  }
+
+  // ---------------------------------------------------------------------
+  // Tables
+  // ---------------------------------------------------------------------
+  .usa-table,
+  .usa-prose > table {
+    color: -v(text);
+  }
+
+  .usa-table td,
+  .usa-prose > table td,
+  .usa-table--borderless th,
+  .usa-table--borderless thead td,
+  .usa-table--borderless tfoot td,
+  .usa-table--stacked th,
+  .usa-table--stacked-header th,
+  .usa-table--sticky-header.usa-table--borderless th {
+    color: -v(text);
+    background-color: -v(page);
+  }
+
+  .usa-table thead td,
+  .usa-table tfoot td,
+  .usa-table th,
+  .usa-prose > table thead td,
+  .usa-prose > table tfoot td,
+  .usa-prose > table th,
+  .usa-table--stacked-header tr td:first-child,
+  .usa-table--stacked-header tr th:first-child {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-table th,
+  .usa-table td,
+  .usa-prose > table th,
+  .usa-prose > table td,
+  .usa-table--borderless tbody th[scope="row"],
+  .usa-table--stacked tr,
+  .usa-table--stacked-header tr,
+  .usa-table--sticky-header,
+  .usa-table--sticky-header tfoot td,
+  .usa-table--sticky-header tfoot th {
+    border-color: -v(control-border);
+  }
+
+  .usa-table--striped tbody tr:nth-child(odd) td {
+    color: -v(text);
+    background-color: -v(raised);
+  }
+
+  .usa-table thead th[aria-sort="ascending"],
+  .usa-table thead th[aria-sort="descending"],
+  .usa-table thead th[aria-sort="other"],
+  .usa-table th[data-sortable][aria-sort="ascending"],
+  .usa-table th[data-sortable][aria-sort="descending"],
+  .usa-table td[data-sort-active],
+  .usa-table th[data-sort-active],
+  .usa-table--striped tbody tr:nth-child(odd) td[data-sort-active] {
+    color: -v(text);
+    background-color: -v(info-bg);
+  }
+
+  .usa-table th[data-sortable] .usa-table__header__button {
+    color: -v(text-secondary);
+  }
+
+  .usa-table th[data-sortable] .usa-table__header__button .usa-icon > g {
+    fill: -v(text);
+  }
+
+  // ---------------------------------------------------------------------
+  // Modal, tooltip, sections, identifier
+  // ---------------------------------------------------------------------
+  .usa-modal {
+    color: -v(text);
+    background: -v(raised);
+  }
+
+  .usa-tooltip__body,
+  .usa-tooltip__body--top,
+  .usa-tooltip__body--bottom,
+  .usa-tooltip__body--right,
+  .usa-tooltip__body--left {
+    color: -v(page);
+    background-color: -v(text);
+  }
+
+  .usa-tooltip__body::after,
+  .usa-tooltip__body--top::after {
+    border-top-color: -v(text);
+  }
+
+  .usa-tooltip__body--bottom::after {
+    border-bottom-color: -v(text);
+  }
+
+  .usa-tooltip__body--right::after {
+    border-right-color: -v(text);
+  }
+
+  .usa-tooltip__body--left::after {
+    border-left-color: -v(text);
+  }
+
+  .usa-section--light {
+    background-color: -v(raised);
+  }
+
+  .usa-section--dark,
+  .usa-hero__callout,
+  .usa-dark-background {
+    background-color: -v(raised);
+  }
+
+  .usa-identifier {
+    background-color: -v(raised);
+  }
+}

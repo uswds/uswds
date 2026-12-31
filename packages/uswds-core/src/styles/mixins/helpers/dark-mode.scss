@@ -1,0 +1,49 @@
+@use "../../settings" as *;
+
+// dark-mode()
+//
+// Outputs its content only where dark mode applies, as set by
+// `$theme-dark-mode`. Selectors in the content keep their own specificity:
+// the scope is wrapped in :where(), so a dark rule overrides the light rule
+// with the same selector because it comes later, and utilities still win.
+//
+// "auto":   prefers-color-scheme: dark, unless <html [attr]="light">,
+//           and always with <html [attr]="dark">
+// "manual": only with <html [attr]="dark">
+// false:    nothing
+@mixin dark-mode {
+  $attr: $theme-dark-mode-attribute;
+
+  @if $theme-dark-mode == "auto" {
+    @media (prefers-color-scheme: dark) {
+      :where(:root:not([#{$attr}="light"])) {
+        @content;
+      }
+    }
+  }
+
+  @if $theme-dark-mode == "auto" or $theme-dark-mode == "manual" {
+    :where(:root[#{$attr}="dark"]) {
+      @content;
+    }
+  }
+}
+
+// Same as dark-mode(), for declarations on the root element itself.
+@mixin dark-mode-root {
+  $attr: $theme-dark-mode-attribute;
+
+  @if $theme-dark-mode == "auto" {
+    @media (prefers-color-scheme: dark) {
+      :root:not([#{$attr}="light"]) {
+        @content;
+      }
+    }
+  }
+
+  @if $theme-dark-mode == "auto" or $theme-dark-mode == "manual" {
+    :root[#{$attr}="dark"] {
+      @content;
+    }
+  }
+}
