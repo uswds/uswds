@@ -16,6 +16,21 @@ EVENTS.click = (el) => {
 };
 
 /**
+ * send a mousedown event
+ * @param {HTMLElement} el the element to sent the event to
+ * @returns {MouseEvent} the sent event
+ */
+EVENTS.mousedown = (el) => {
+  const evt = new MouseEvent("mousedown", {
+    view: el.ownerDocument.defaultView,
+    bubbles: true,
+    cancelable: true,
+  });
+  el.dispatchEvent(evt);
+  return evt;
+};
+
+/**
  * send a focusout event
  * @param {HTMLElement} el the element to sent the event to
  */

@@ -249,11 +249,11 @@ const enhanceComboBox = (_comboBoxEl) => {
   comboBoxEl.insertAdjacentHTML(
     "beforeend",
     Sanitizer.escapeHTML`
-    <span class="${CLEAR_INPUT_BUTTON_WRAPPER_CLASS}" tabindex="-1">
+    <span class="${CLEAR_INPUT_BUTTON_WRAPPER_CLASS}">
         <button type="button" class="${CLEAR_INPUT_BUTTON_CLASS}" aria-label="Clear the select contents">&nbsp;</button>
       </span>
       <span class="${INPUT_BUTTON_SEPARATOR_CLASS}">&nbsp;</span>
-      <span class="${TOGGLE_LIST_BUTTON_WRAPPER_CLASS}" tabindex="-1">
+      <span class="${TOGGLE_LIST_BUTTON_WRAPPER_CLASS}">
         <button type="button" tabindex="-1" class="${TOGGLE_LIST_BUTTON_CLASS}" aria-label="Toggle the dropdown list">&nbsp;</button>
       </span>
       <ul
@@ -604,8 +604,9 @@ const clearInput = (clearButtonEl) => {
   if (inputEl.value) changeElementValue(inputEl);
   comboBoxEl.classList.remove(COMBO_BOX_PRISTINE_CLASS);
 
-  if (listShown) displayList(comboBoxEl);
+  // Rebuilding the list removes a focused option, which would close the list.
   inputEl.focus();
+  if (listShown) displayList(comboBoxEl);
 };
 
 /**
@@ -846,6 +847,16 @@ const comboBox = behavior(
       [CLEAR_INPUT_BUTTON]() {
         if (this.disabled) return;
         clearInput(this);
+      },
+    },
+    // Safari does not focus a clicked button, so focus would leave the combo box
+    // and reset the input. Keep focus where it is until the click is handled.
+    mousedown: {
+      [TOGGLE_LIST_BUTTON](event) {
+        event.preventDefault();
+      },
+      [CLEAR_INPUT_BUTTON](event) {
+        event.preventDefault();
       },
     },
     focusout: {

@@ -141,6 +141,46 @@ tests.forEach(({ name, selector: containerSelector }) => {
         assert.ok(list.hidden, "should hide the option list");
       });
 
+      it("should not make the button wrappers focusable", () => {
+        const wrappers = root.querySelectorAll(
+          ".usa-combo-box__clear-input__wrapper, .usa-combo-box__toggle-list__wrapper",
+        );
+
+        assert.strictEqual(wrappers.length, 2);
+        wrappers.forEach((wrapper) => {
+          assert.ok(!wrapper.hasAttribute("tabindex"));
+        });
+      });
+
+      it("should not move focus when pressing the clear and toggle buttons", () => {
+        const clear = root.querySelector(".usa-combo-box__clear-input");
+
+        [clear, toggle].forEach((button) => {
+          const { defaultPrevented } = EVENTS.mousedown(button);
+          assert.ok(defaultPrevented, "should not focus the button");
+          assert.strictEqual(document.activeElement, body);
+        });
+      });
+
+      it("should focus the input before rebuilding the list when clearing from a focused option", () => {
+        const clear = root.querySelector(".usa-combo-box__clear-input");
+        EVENTS.click(input);
+        EVENTS.click(list.children[0]);
+        EVENTS.keydownArrowDown(input);
+        const option = document.activeElement;
+        assert.ok(list.contains(option));
+
+        let optionWasInList;
+        input.addEventListener("focus", () => {
+          optionWasInList = list.contains(option);
+        });
+        EVENTS.click(clear);
+
+        assert.ok(optionWasInList, "should move focus before removing options");
+        assert.strictEqual(input.value, "");
+        assert.ok(!list.hidden, "should keep the list open");
+      });
+
       it("should set up the list items for accessibility", () => {
         let i = 0;
         const len = list.children.length;
